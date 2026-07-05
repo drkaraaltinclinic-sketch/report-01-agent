@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>REPORT-01 · Network Digest</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#120d04;--surface:#1f1608;--border:#42300f;--dim:#584014;--muted:#70551e;
+  --soft:#a08035;--bright:#d4b878;--white:#f0dcae;--hi:#fff3d6;
+  --green:#27c97a;--red:#e05050;--amber:#e8a020;--blue:#4a90d9;--teal:#1dc9a0;--purple:#8b5cf6;
+}
+body{background:var(--bg);color:var(--white);font-family:'SF Mono','Fira Code','Courier New',monospace;font-size:11px;height:100vh;display:flex;flex-direction:column;overflow:hidden}
+.titlebar{background:#0d0902;border-bottom:1px solid var(--border);padding:9px 16px;display:flex;align-items:center;gap:10px;flex-shrink:0}
+.dots{display:flex;gap:6px}.dot{width:12px;height:12px;border-radius:50%}
+.agent-id{color:var(--soft);font-size:10px;letter-spacing:.1em;display:flex;align-items:center;gap:8px;flex:1;margin-left:6px}
+.badge{font-size:9px;padding:2px 8px;border-radius:3px;letter-spacing:.1em;font-weight:700}
+.b-live{background:rgba(39,201,122,.1);border:1px solid rgba(39,201,122,.25);color:var(--green)}
+.b-digest{background:rgba(232,160,32,.12);border:1px solid rgba(232,160,32,.3);color:var(--amber)}
+.b-warn{background:rgba(232,160,32,.1);border:1px solid rgba(232,160,32,.25);color:var(--amber)}
+#uptime{margin-left:auto;color:var(--muted);font-size:9px}
+.layout{display:grid;grid-template-columns:270px 1fr 210px;flex:1;overflow:hidden;min-height:0}
+.col{display:flex;flex-direction:column;overflow:hidden}
+.col-mid{border-left:1px solid var(--border);border-right:1px solid var(--border)}
+.phdr{background:#0d0902;border-bottom:1px solid var(--border);padding:6px 10px;display:flex;align-items:center;gap:6px;color:var(--soft);font-size:9px;letter-spacing:.12em;flex-shrink:0}
+.phdr i{font-size:13px}
+.phdr-pill{margin-left:auto;font-size:8px;padding:1px 6px;border-radius:2px;background:rgba(232,160,32,.12);color:var(--amber);border:1px solid rgba(232,160,32,.25)}
+.scroll{overflow-y:auto;flex:1}
+.scroll::-webkit-scrollbar{width:3px}
+.scroll::-webkit-scrollbar-thumb{background:var(--dim);border-radius:2px}
+.rep-row{padding:9px 10px;border-bottom:1px solid #170f05;cursor:pointer;transition:background .12s}
+.rep-row:hover{background:#241a09}
+.rep-row.sel{background:#2e2109;border-left:2px solid var(--amber)}
+.rp-top{display:flex;align-items:center;gap:7px}
+.rp-id{color:var(--amber);font-size:11px;font-weight:800}
+.rp-time{color:var(--muted);font-size:8px;margin-left:auto}
+.rp-trig{font-size:7px;padding:1px 5px;border-radius:2px;background:rgba(232,160,32,.1);color:var(--soft);border:1px solid var(--dim)}
+.rp-head{color:var(--bright);font-size:9px;margin-top:4px;line-height:1.5}
+.report-view{padding:14px;overflow-y:auto;flex:1}
+.rv-headline{color:var(--hi);font-size:13px;font-weight:700;line-height:1.5;padding-bottom:10px;border-bottom:1px solid var(--border);margin-bottom:12px}
+.rv-meta{font-size:9px;color:var(--muted);margin-bottom:14px}
+.rv-section{margin-bottom:14px}
+.rv-title{color:var(--amber);font-size:9px;letter-spacing:.14em;text-transform:uppercase;margin-bottom:7px;display:flex;align-items:center;gap:6px}
+.rv-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+.rv-cell{background:var(--surface);border:1px solid var(--border);border-radius:5px;padding:7px 9px}
+.rvc-label{color:var(--muted);font-size:8px;letter-spacing:.08em}
+.rvc-val{color:var(--hi);font-size:12px;font-weight:700;margin-top:3px}
+.rvc-sub{font-size:8px;color:var(--muted);margin-top:2px}
+.rv-line{display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid #170f05;font-size:9px}
+.rv-key{color:var(--muted)}.rv-val{color:var(--bright);text-align:right}
+.up{color:var(--green)}.dn{color:var(--red)}
+.feed-card{margin:7px;border:1px solid var(--border);border-radius:6px;padding:8px 10px;display:flex;align-items:center;gap:8px}
+.feed-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.feed-name{color:var(--bright);font-size:10px;font-weight:700;flex:1}
+.feed-status{font-size:8px;font-weight:700}
+.gen-btn{margin:10px;padding:9px;border:1px solid rgba(232,160,32,.4);background:rgba(232,160,32,.1);color:var(--amber);border-radius:5px;font-family:inherit;font-size:10px;font-weight:700;letter-spacing:.08em;cursor:pointer;transition:all .15s}
+.gen-btn:hover{background:rgba(232,160,32,.2)}
+.countdown{padding:10px;text-align:center;border-top:1px solid var(--border)}
+.cd-num{color:var(--hi);font-size:20px;font-weight:800}
+.cd-lbl{color:var(--muted);font-size:8px;margin-top:2px}
+.bottombar{background:#0d0902;border-top:1px solid var(--border);padding:6px 16px;display:flex;align-items:center;gap:10px;flex-shrink:0}
+.bb{font-size:9px;color:var(--muted);display:flex;align-items:center;gap:5px}
+.bb b{color:var(--soft)}.bb-sep{color:var(--dim)}
+.pulse{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--green);animation:pulse 1.5s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+.empty{padding:20px;text-align:center;color:var(--muted);font-size:10px;line-height:1.8}
+</style>
+</head>
+<body>
+
+<div class="titlebar">
+  <div class="dots"><div class="dot" style="background:#ff5f57"></div><div class="dot" style="background:#febc2e"></div><div class="dot" style="background:#28c840"></div></div>
+  <div class="agent-id">
+    <span style="color:var(--soft)">agent://</span><span style="color:var(--amber)">REPORT-01</span>
+    <span style="color:var(--dim)">—</span>
+    <span style="color:var(--muted)">Network Digest · feeds: GECKO + ALPHA + RISK + RWA</span>
+    <span class="badge b-live" id="main-badge">CONNECTING</span>
+    <span class="badge b-digest">DIGEST ENGINE</span>
+  </div>
+  <span id="uptime">UP: 00:00:00</span>
+</div>
+
+<div class="layout">
+  <div class="col">
+    <div class="phdr"><i class="ti ti-files"></i> REPORT HISTORY <span class="phdr-pill" id="rep-count">0 reports</span></div>
+    <div class="scroll" id="rep-list"><div class="empty"><span class="pulse" style="margin-right:6px"></span>First digest generates ~2 min after boot...</div></div>
+  </div>
+
+  <div class="col col-mid">
+    <div class="phdr"><i class="ti ti-report-analytics"></i> DIGEST VIEW</div>
+    <div class="report-view" id="report-view">
+      <div class="empty">Waiting for the first report...<br>The digest engine is collecting data from all four agents.</div>
+    </div>
+  </div>
+
+  <div class="col">
+    <div class="phdr"><i class="ti ti-plug-connected"></i> UPSTREAM FEEDS</div>
+    <div id="feeds">
+      <div class="feed-card"><div class="feed-dot" id="fd-gecko" style="background:var(--muted)"></div><div class="feed-name">GECKO-01</div><div class="feed-status" id="fs-gecko" style="color:var(--muted)">OFF</div></div>
+      <div class="feed-card"><div class="feed-dot" id="fd-alpha" style="background:var(--muted)"></div><div class="feed-name">ALPHA-01</div><div class="feed-status" id="fs-alpha" style="color:var(--muted)">OFF</div></div>
+      <div class="feed-card"><div class="feed-dot" id="fd-risk" style="background:var(--muted)"></div><div class="feed-name">RISK-01</div><div class="feed-status" id="fs-risk" style="color:var(--muted)">OFF</div></div>
+      <div class="feed-card"><div class="feed-dot" id="fd-rwa" style="background:var(--muted)"></div><div class="feed-name">RWA-01</div><div class="feed-status" id="fs-rwa" style="color:var(--muted)">OFF</div></div>
+    </div>
+    <button class="gen-btn" onclick="generateNow()"><i class="ti ti-bolt"></i> GENERATE REPORT NOW</button>
+    <div style="flex:1"></div>
+    <div class="countdown">
+      <div class="cd-num" id="cd-next">—</div>
+      <div class="cd-lbl">next scheduled digest</div>
+    </div>
+  </div>
+</div>
+
+<div class="bottombar">
+  <div class="bb"><span class="pulse" id="bb-pulse"></span> <b id="bb-status">CONNECTING</b></div>
+  <span class="bb-sep">|</span>
+  <div class="bb">REPORTS <b id="bb-reports">0</b></div>
+  <span class="bb-sep">|</span>
+  <div class="bb">FEEDS <b id="bb-feeds">0/4</b></div>
+  <span class="bb-sep">|</span>
+  <div class="bb" style="margin-left:auto">REPORT-01 v1.0.0 · Railway</div>
+</div>
+
+<script>
+let ws=null, reports=[], selectedId=null, uptimeSec=0, nextMs=1800000, cdSec=null;
+const feedKeys=['gecko','alpha','risk','rwa'];
+
+function ts(){return new Date().toLocaleTimeString('en-US',{hour12:false,hour:'2-digit',minute:'2-digit',second:'2-digit'})}
+function fmt(n){if(!n&&n!==0)return '—';if(n>=1e9)return '$'+(n/1e9).toFixed(2)+'B';if(n>=1e6)return '$'+(n/1e6).toFixed(2)+'M';if(n>=1e3)return '$'+Number(n.toFixed(2)).toLocaleString();if(n<1&&n>0)return '$'+n.toFixed(6);return '$'+n.toFixed(2);}
+function fmtP(n){return (n>=0?'+':'')+Number(n).toFixed(2)+'%'}
+
+function renderList(){
+  const el=document.getElementById('rep-list');
+  if(!reports.length)return;
+  el.innerHTML='';
+  reports.forEach(r=>{
+    const row=document.createElement('div');
+    row.className='rep-row'+(selectedId===r.id?' sel':'');
+    row.onclick=()=>{selectedId=r.id;renderList();renderReport(r);};
+    row.innerHTML=`<div class="rp-top"><span class="rp-id">#${r.id}</span><span class="rp-trig">${r.trigger}</span><span class="rp-time">${new Date(r.generated).toLocaleTimeString('en-US',{hour12:false})}</span></div><div class="rp-head">${r.headline}</div>`;
+    el.appendChild(row);
+  });
+  document.getElementById('rep-count').textContent=reports.length+' reports';
+  document.getElementById('bb-reports').textContent=reports.length;
+}
+
+function renderReport(r){
+  const el=document.getElementById('report-view');
+  const m=r.market||{},sg=r.signals||{},rk=r.risk||{},rw=r.rwa||{},al=r.alerts||{};
+  el.innerHTML=`
+    <div class="rv-headline">${r.headline}</div>
+    <div class="rv-meta">Report #${r.id} · ${r.trigger} · window ${new Date(r.windowStart).toLocaleTimeString('en-US',{hour12:false})} → ${new Date(r.generated).toLocaleTimeString('en-US',{hour12:false})} · ${m.ticksProcessed||0} ticks</div>
+
+    <div class="rv-section">
+      <div class="rv-title"><i class="ti ti-chart-line"></i> MARKET</div>
+      <div class="rv-grid">
+        <div class="rv-cell"><div class="rvc-label">BTC</div><div class="rvc-val">${m.btc?fmt(m.btc.price):'—'}</div><div class="rvc-sub ${m.btc&&m.btc.chg>=0?'up':'dn'}">${m.btc?fmtP(m.btc.chg):''}</div></div>
+        <div class="rv-cell"><div class="rvc-label">ETH</div><div class="rvc-val">${m.eth?fmt(m.eth.price):'—'}</div><div class="rvc-sub ${m.eth&&m.eth.chg>=0?'up':'dn'}">${m.eth?fmtP(m.eth.chg):''}</div></div>
+        <div class="rv-cell"><div class="rvc-label">Assets</div><div class="rvc-val">${m.assetsTracked||0}</div><div class="rvc-sub">tracked</div></div>
+      </div>
+      <div style="margin-top:7px">
+        <div class="rv-line"><span class="rv-key">Top gainer</span><span class="rv-val up">${m.topGainer?m.topGainer.symbol+' '+fmtP(m.topGainer.chg):'—'}</span></div>
+        <div class="rv-line"><span class="rv-key">Top loser</span><span class="rv-val dn">${m.topLoser?m.topLoser.symbol+' '+fmtP(m.topLoser.chg):'—'}</span></div>
+      </div>
+    </div>
+
+    <div class="rv-section">
+      <div class="rv-title"><i class="ti ti-trending-up"></i> SIGNALS — BIAS ${sg.bias||'—'}</div>
+      <div class="rv-grid">
+        <div class="rv-cell"><div class="rvc-label">Long</div><div class="rvc-val up">${sg.long||0}</div></div>
+        <div class="rv-cell"><div class="rvc-label">Short</div><div class="rvc-val dn">${sg.short||0}</div></div>
+        <div class="rv-cell"><div class="rvc-label">Neutral</div><div class="rvc-val">${sg.neutral||0}</div></div>
+      </div>
+      ${sg.best?`<div style="margin-top:7px"><div class="rv-line"><span class="rv-key">Strongest signal</span><span class="rv-val">${sg.best.label} <b style="color:var(--hi)">${sg.best.symbol}</b> · conf ${sg.best.confidence}%</span></div><div class="rv-line"><span class="rv-key">Entry / SL / T2</span><span class="rv-val">${fmt(sg.best.entry)} / ${fmt(sg.best.stopLoss)} / ${fmt(sg.best.target2)}</span></div></div>`:''}
+    </div>
+
+    <div class="rv-section">
+      <div class="rv-title"><i class="ti ti-shield"></i> RISK</div>
+      ${rk.portfolio?`<div class="rv-grid">
+        <div class="rv-cell"><div class="rvc-label">Portfolio</div><div class="rvc-val" style="color:${rk.portfolio.band==='CRITICAL'?'var(--red)':rk.portfolio.band==='ELEVATED'?'var(--amber)':'var(--green)'}">${rk.portfolio.score}</div><div class="rvc-sub">${rk.portfolio.band}</div></div>
+        <div class="rv-cell"><div class="rvc-label">Worst asset</div><div class="rvc-val">${rk.portfolio.worstAsset||'—'}</div><div class="rvc-sub">${rk.portfolio.worstScore||''}</div></div>
+        <div class="rv-cell"><div class="rvc-label">Warnings</div><div class="rvc-val" style="color:${rk.warnings>0?'var(--amber)':'var(--hi)'}">${rk.warnings||0}</div></div>
+      </div>`:'<div class="empty" style="padding:8px">No risk data in window</div>'}
+      ${(rk.vetoes||[]).length?`<div style="margin-top:7px">${rk.vetoes.map(v=>`<div class="rv-line"><span class="rv-key">VETO ${v.asset}</span><span class="rv-val dn">${v.direction} blocked · risk ${v.riskScore} ${v.riskBand}</span></div>`).join('')}</div>`:''}
+    </div>
+
+    <div class="rv-section">
+      <div class="rv-title"><i class="ti ti-building-bank"></i> RWA SECTOR</div>
+      ${rw.sector?`<div class="rv-grid">
+        <div class="rv-cell"><div class="rvc-label">Sector MCap</div><div class="rvc-val">${fmt(rw.sector.mcap)}</div><div class="rvc-sub">${rw.sector.tokenCount} tokens</div></div>
+        <div class="rv-cell"><div class="rvc-label">24h Flow</div><div class="rvc-val ${rw.sector.change24h>=0?'up':'dn'}">${fmtP(rw.sector.change24h)}</div></div>
+        <div class="rv-cell"><div class="rvc-label">NAV Drifts</div><div class="rvc-val" style="color:${(rw.driftAlerts||[]).length?'var(--amber)':'var(--hi)'}">${(rw.driftAlerts||[]).length}</div></div>
+      </div>`:'<div class="empty" style="padding:8px">No RWA data in window</div>'}
+    </div>
+
+    <div class="rv-section">
+      <div class="rv-title"><i class="ti ti-bell"></i> ALERTS</div>
+      <div class="rv-grid">
+        <div class="rv-cell"><div class="rvc-label">Low</div><div class="rvc-val">${al.LOW||0}</div></div>
+        <div class="rv-cell"><div class="rvc-label">Med</div><div class="rvc-val" style="color:var(--amber)">${al.MED||0}</div></div>
+        <div class="rv-cell"><div class="rvc-label">High</div><div class="rvc-val" style="color:var(--red)">${al.HIGH||0}</div></div>
+      </div>
+    </div>`;
+}
+
+function setFeed(key,on){
+  const d=document.getElementById('fd-'+key),s=document.getElementById('fs-'+key);
+  if(d){d.style.background=on?'var(--green)':'var(--muted)';d.style.animation=on?'pulse 2s infinite':'none';}
+  if(s){s.textContent=on?'LIVE':'OFF';s.style.color=on?'var(--green)':'var(--muted)';}
+  const count=feedKeys.filter(k=>document.getElementById('fs-'+k).textContent==='LIVE').length;
+  document.getElementById('bb-feeds').textContent=count+'/4';
+}
+
+function generateNow(){
+  if(ws?.readyState===1){ws.send(JSON.stringify({type:'GENERATE'}));}
+}
+
+function handleEvent(ev){
+  const d=ev.data;
+  if(ev.topic==='report.handshake'){
+    setStatus('LIVE','var(--green)');
+    feedKeys.forEach(k=>setFeed(k,d.feeds?.[k]));
+    if(d.reports?.length){reports=d.reports;selectedId=reports[0].id;renderList();renderReport(reports[0]);}
+    if(d.nextReportMs){nextMs=d.nextReportMs;cdSec=Math.floor(nextMs/1000);}
+  }
+  if(ev.topic==='report.generated'){
+    reports.unshift(d);if(reports.length>48)reports.pop();
+    selectedId=d.id;renderList();renderReport(d);
+    cdSec=Math.floor(nextMs/1000);
+  }
+  feedKeys.forEach(k=>{
+    if(ev.topic===`report.${k}.connected`)setFeed(k,true);
+    if(ev.topic===`report.${k}.disconnected`)setFeed(k,false);
+  });
+}
+
+function setStatus(txt,col){
+  const b=document.getElementById('main-badge');
+  b.textContent=txt;b.className='badge '+(txt==='LIVE'?'b-live':'b-warn');
+  document.getElementById('bb-status').textContent=txt;
+  document.getElementById('bb-pulse').style.background=col;
+}
+
+function connect(){
+  const proto=location.protocol==='https:'?'wss':'ws';
+  ws=new WebSocket(`${proto}://${location.host}/?agent=DASHBOARD`);
+  ws.onopen=()=>setStatus('LIVE','var(--green)');
+  ws.onmessage=e=>{try{handleEvent(JSON.parse(e.data));}catch(err){}};
+  ws.onclose=()=>{setStatus('RECONNECTING','var(--amber)');setTimeout(connect,4000);};
+  ws.onerror=()=>setStatus('ERROR','var(--red)');
+  setInterval(()=>{if(ws?.readyState===1)ws.send(JSON.stringify({type:'PING'}));},20000);
+}
+
+setInterval(()=>{
+  uptimeSec++;
+  const h=Math.floor(uptimeSec/3600).toString().padStart(2,'0');
+  const m=Math.floor((uptimeSec%3600)/60).toString().padStart(2,'0');
+  const s=(uptimeSec%60).toString().padStart(2,'0');
+  document.getElementById('uptime').textContent=`UP: ${h}:${m}:${s}`;
+  if(cdSec!==null&&cdSec>0){
+    cdSec--;
+    const mm=Math.floor(cdSec/60),ss=cdSec%60;
+    document.getElementById('cd-next').textContent=`${mm}:${ss.toString().padStart(2,'0')}`;
+  }
+},1000);
+
+connect();
+</script>
+</body>
+</html>
